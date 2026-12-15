@@ -8,13 +8,14 @@ Each task ends with a command you can run to see it working. Tasks are meant for
 
 These are open in `docs/design.md`. Each one is marked with the task where it is settled.
 
-| Decision | Settled in | Default if nothing else is said |
+| Decision | Settled in | Status |
 | --- | --- | --- |
-| Repository root: this `ANAC` folder, or a new `anac-flights` folder | Task 1 | Use this folder as the repository root and name the repo `anac-flights` on GitHub |
-| Flight key (natural key of a flight) | Task 9 | Airline + flight number + origin + scheduled departure, if unique in the data |
-| Source of airline names (VRA or seed) | Task 9 | Decided after reading the VRA columns |
-| Time zone of the VRA times | Task 9 | Confirm with the aerodrome registry; store as local time with a note |
-| Punctuality rule (minutes) | Task 12 | Documented in the README, with the source cited (decided in February) |
+| Repository root: this `ANAC` folder | Task 1 | Done |
+| Flight key | Task 9 | Findings in `docs/exploration-notes.md`: no natural key is unique; proposed hash of the 12 columns plus a counter |
+| Source of airline names | Task 9 | Not in the files; a seed is needed |
+| Time zone of the VRA times | Task 9 | Done: Brasília time, per ANAC metadata and confirmed by route durations |
+| Punctuality rule (minutes) | Task 12 | Open: proposed 15 minutes, source to cite |
+| Unplanned legs and foreign airports | Task 9 | Open: proposed defaults in `docs/exploration-notes.md` |
 
 ## Task list
 
