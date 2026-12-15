@@ -83,9 +83,10 @@ These are open in `docs/design.md`. Each one is marked with the task where it is
 
 ### 10. Load the raw VRA table
 
-- Write `ingestion/load_raw.py` that loads one month into `raw.vra_flights` with every column as text, plus `ref_month` and `loaded_at`.
-- Idempotent by month: in one transaction, delete the rows for `ref_month` and insert the new rows. Run it twice and the counts stay the same.
-- Command: `python ingestion/load_raw.py --month 2024-11` run twice, then `select ref_month, count(*) from raw.vra_flights group by 1;` shows one row with the same count each time.
+- `ingestion/load_raw_vra.py --month YYYY-MM` loads one month into `raw.vra_flights`. Every source column is stored as text, as it arrives (including the text `null`), plus `ref_month`, `source_file`, `source_updated_on`, `source_row` and `loaded_at`. The table is created by the script (`ingestion/sql/raw_vra_flights.sql`), so it also works on a volume that already exists.
+- The header is checked against the expected 12 columns, so a change in the source format stops the load instead of loading misaligned data.
+- Idempotent by month: in one transaction, the rows of that `ref_month` are deleted and the file is inserted with `COPY`. Running it twice leaves the same rows.
+- Command: `docker compose run --rm ingestion python load_raw_vra.py --month 2024-11` run twice. The second run reports `deleted 79,949 rows, inserted 79,949 rows`. Check with `docker compose exec postgres psql -U anac -d anac -c "select ref_month, count(*) from raw.vra_flights group by 1;"`.
 
 ### 11. Load the raw aerodrome table
 

@@ -77,8 +77,18 @@ services:
   ingestion:
     build: ./docker/ingestion
     profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       DATA_DIR: /data
+      # Inside the Compose network the database is reached by service name on 5432
+      # (the POSTGRES_PORT in .env is only the port published to the host).
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-anac}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-anac}
     volumes:
       - ./ingestion:/app
       - ./data:/data

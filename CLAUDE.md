@@ -20,4 +20,4 @@ Full design: `docs/design.md`. January plan: `docs/plan-january.md`.
 - About 5 to 6 hours per week; small scope, finished before expanding.
 
 ## Status
-- 2026-12-15: design written; January plan in `docs/plan-january.md` (14 tasks). Tasks 0 to 6 done and verified locally (Docker, repository, hygiene, Postgres, schemas, Airflow with placeholder DAG, dbt). Tasks 7 and 8 (download scripts) verified. Task 9 (exploration) done: findings and proposed decisions in `docs/exploration-notes.md`. Next: task 10 (raw load of the VRA month), after the open decisions are confirmed.
+- 2026-12-15: design written; January plan in `docs/plan-january.md` (14 tasks). Tasks 0 to 6 done and verified locally (Docker, repository, hygiene, Postgres, schemas, Airflow with placeholder DAG, dbt). Tasks 7 and 8 (download scripts) verified. Task 9 (exploration) done: findings and proposed decisions in `docs/exploration-notes.md`. Task 10 (raw load of the VRA month, idempotent by month) written, awaiting local verification. Next: task 11 (raw load of the aerodrome registry).
