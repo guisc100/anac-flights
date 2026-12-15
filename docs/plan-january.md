@@ -90,8 +90,9 @@ These are open in `docs/design.md`. Each one is marked with the task where it is
 
 ### 11. Load the raw aerodrome table
 
-- Same pattern for `raw.aerodromes`, with a `loaded_at` column.
-- Command: `select count(*) from raw.aerodromes;` returns the expected number of rows from task 8.
+- `ingestion/load_raw_aerodromes.py` loads the registry into `raw.aerodromes`, all columns as text plus `source_file`, `source_updated_on`, `source_row` and `loaded_at`. The file is Latin-1 (the VRA files are UTF-8), and the header is checked against the expected 18 columns.
+- The registry is a single file that ANAC overwrites, so the table holds the latest snapshot: in one transaction it is emptied and loaded again. Running it twice leaves the same rows.
+- Command: `docker compose run --rm ingestion python load_raw_aerodromes.py` run twice. The second run reports `deleted 496 rows, inserted 496 rows`, and `select count(*) from raw.aerodromes;` returns 496 (the count changes as ANAC updates the file).
 
 ### 12. dbt sources and staging models
 
