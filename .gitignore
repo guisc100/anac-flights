@@ -1,0 +1,28 @@
+# Secrets and local configuration
+.env
+dbt/profiles.yml
+
+# Downloaded and generated data
+data/
+logs/
+
+# dbt artifacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Airflow runtime files
+airflow/logs/
+airflow/plugins/__pycache__/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
