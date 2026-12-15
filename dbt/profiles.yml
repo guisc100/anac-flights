@@ -1,0 +1,15 @@
+# Connection settings for dbt. No secrets live here: values come from the
+# environment variables that docker-compose.yml passes from the local .env file.
+# The host is the Compose service name, and 5432 is the port inside the Docker network.
+anac_flights:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: postgres
+      port: 5432
+      user: "{{ env_var('POSTGRES_USER', 'anac') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'anac') }}"
+      schema: public
+      threads: 4

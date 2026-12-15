@@ -54,8 +54,8 @@ These are open in `docs/design.md`. Each one is marked with the task where it is
 
 ### 6. dbt inside the stack
 
-- Add a `dbt/` project with `dbt_project.yml` and `profiles.yml.example` (target `dev` for Postgres). Copy the example to a local `profiles.yml` that is ignored by Git, or read it from the environment.
-- Add a `dbt` service to Compose, or run dbt from a container with the project mounted, whichever is simpler to use from the Airflow task later.
+- Add a `dbt/` project with `dbt_project.yml`, a `profiles.yml` that reads the connection from environment variables (no secrets in the file), and a macro so models land in the `staging` and `marts` schemas as named.
+- Add a `dbt` service to Compose, built from a small Dockerfile that pins `dbt-postgres` 1.11. It runs on demand with `docker compose run --rm dbt <command>` and does not start with `docker compose up`.
 - Command: `docker compose run --rm dbt debug` ends with "All checks passed!".
 
 ### 7. Download one month of VRA

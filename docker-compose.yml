@@ -53,6 +53,22 @@ services:
       retries: 10
       start_period: 90s
 
+  # dbt runs on demand, not with `docker compose up`:
+  #   docker compose run --rm dbt <command>
+  dbt:
+    build: ./docker/dbt
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-anac}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-anac}
+      DBT_PROFILES_DIR: /usr/app/dbt
+    volumes:
+      - ./dbt:/usr/app/dbt
+
 volumes:
   postgres_data:
   airflow_logs:
