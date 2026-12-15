@@ -38,7 +38,10 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       # Metadata lives in its own database, next to the warehouse database.
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-anac}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      # The password is passed through PGPASSWORD instead of being written in the
+      # URL, so any character is allowed in it (for example @ or #).
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-anac}@postgres:5432/airflow
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
       # Local only: the UI is bound to 127.0.0.1 below, so login is disabled.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
     ports:
