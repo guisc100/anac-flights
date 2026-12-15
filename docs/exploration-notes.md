@@ -71,7 +71,7 @@ The registry only lists **public aerodromes in Brazil**. Of the 271 airports in 
 
 ## Decisions
 
-Proposed defaults, to confirm or change before the staging models in task 12.
+Proposed defaults, settled one at a time in `docs/adjustments-plan.md` before the staging models in task 12.
 
 | Decision | Proposed default | Why |
 | --- | --- | --- |
