@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      ANAC open data loaded as it arrives by the scripts in `ingestion/`.
+      Every source column is text; types are fixed in the staging models.
+    schema: raw
+    tables:
+      - name: vra_flights
+        description: >
+          ANAC VRA (Voo Regular Ativo) rows, one per flight leg per monthly file.
+          Reloading a month replaces all rows of that `ref_month`.
+      - name: aerodromes
+        description: >
+          ANAC public aerodrome registry, latest snapshot only. Brazilian public
+          aerodromes only, with states as full names.

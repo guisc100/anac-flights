@@ -11,6 +11,9 @@ macro-paths: ["macros"]
 
 clean-targets: ["target", "dbt_packages"]
 
+flags:
+  send_anonymous_usage_stats: false
+
 models:
   anac_flights:
     staging:

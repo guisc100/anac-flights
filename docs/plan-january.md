@@ -97,14 +97,14 @@ These are open in `docs/design.md`. Each one is marked with the task where it is
 ### 12. dbt sources and staging models
 
 - Declare the two raw tables as sources in `dbt/models/staging/_sources.yml`.
-- Create `stg_vra_flights` as a view: correct types, English column names, trimmed text, empty strings to NULL, fraction-of-second times parsed, the decided time zone applied, and the flight key computed.
-- Create `stg_aerodromes` as a view: types, upper-case UF and ICAO code.
+- `stg_vra_flights` (view): fixed types, English names, trimmed text, `null` text to NULL, times parsed with a macro that cuts the fraction of a second and turns invalid values into NULL, delays in minutes, and the flags `is_flown`, `is_cancelled`, `is_planned` and `is_delay_outlier` (absolute delay over 1,440 minutes). Times stay in Brasília time without a zone. The flight key is the hash of the reference month and the 12 source columns plus a counter for identical rows (adjustments plan, decisions 1 to 3).
+- `stg_aerodromes` (view): types, upper-case ICAO code, numeric coordinates and altitude (decimal comma fixed). States stay as full names until the seed in February.
 - Command: `docker compose run --rm dbt run --select staging` reports both views created.
 
 ### 13. Staging tests
 
-- Add `not_null` on the key columns of both views, `unique` on the flight key, and `accepted_values` on the flight status column (values as found in task 9).
-- Command: `docker compose run --rm dbt test --select staging` reports all tests passing.
+- `unique` and `not_null` on the flight key and on the aerodrome code, `not_null` on the key columns, and `accepted_values` on the flight status, the line type and the registry status.
+- Command: `docker compose run --rm dbt test --select staging` reports all 16 tests passing.
 
 ### 14. Month close
 

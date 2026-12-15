@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: stg_vra_flights
+    description: >
+      One row per flight leg of the ANAC VRA files, with fixed types and English
+      names. Times are Brasília time without a time zone; delays are in minutes
+      (actual minus scheduled).
+    columns:
+      - name: flight_key
+        description: >
+          Hash of the reference month and the 12 source columns, with a counter for
+          identical rows. No natural key is unique in the source.
+        data_tests:
+          - unique
+          - not_null
+      - name: ref_month
+        description: First day of the month of the source file (not the flight date).
+        data_tests:
+          - not_null
+      - name: airline_icao
+        description: 3-letter ICAO code of the airline. The files carry no airline name.
+        data_tests:
+          - not_null
+      - name: flight_number
+        description: Flight number as text (some carry a letter prefix, such as Z1929).
+        data_tests:
+          - not_null
+      - name: line_type_code
+        description: >
+          Line type code. From sample rows, N and I look like domestic and international
+          passenger flights, C and G like domestic and international cargo (to confirm).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['N', 'I', 'C', 'G']
+      - name: origin_icao
+        description: ICAO code of the origin airport. Not always in the aerodrome registry.
+        data_tests:
+          - not_null
+      - name: destination_icao
+        description: ICAO code of the destination airport. Not always in the aerodrome registry.
+        data_tests:
+          - not_null
+      - name: flight_status
+        description: Flight status published by ANAC.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['REALIZADO', 'CANCELADO']
+      - name: is_planned
+        description: False for legs flown without a schedule (no scheduled times).
+        data_tests:
+          - not_null
+      - name: is_delay_outlier
+        description: True when the absolute departure or arrival delay is over 1,440 minutes (24 hours).
+        data_tests:
+          - not_null
+      - name: departure_delay_minutes
+        description: Actual minus scheduled departure, in minutes. Null when either time is missing.
+      - name: arrival_delay_minutes
+        description: Actual minus scheduled arrival, in minutes. Null when either time is missing.
+
+  - name: stg_aerodromes
+    description: >
+      One row per aerodrome of the ANAC public registry (Brazilian public
+      aerodromes only), with fixed types and English names.
+    columns:
+      - name: oaci_code
+        description: ICAO location code of the aerodrome.
+        data_tests:
+          - unique
+          - not_null
+      - name: state_name
+        description: State as a full name (for example São Paulo), not a 2-letter code.
+      - name: latitude
+        description: Decimal degrees.
+      - name: longitude
+        description: Decimal degrees.
+      - name: altitude_m
+        description: Altitude in meters.
+      - name: registry_status
+        description: Registry status published by ANAC.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Cadastrado', 'Interditado']

@@ -8,7 +8,7 @@ Items 1 to 3 are needed before the staging model `stg_vra_flights` (task 12). Th
 | --- | --- | --- | --- | --- | --- |
 | 1 | Unplanned legs | 2,092 legs (2.6%) have no scheduled time. Keep or drop? | Keep, with flag `is_planned` = N, and leave them out of punctuality metrics | Task 12 | **Decided 2026-12-15: keep** |
 | 2 | Flight key | No natural key is unique (5 duplicates from source errors). What identifies a row? | Hash of the 12 source columns plus a counter for identical rows, with the reference month | Task 12 | **Decided 2026-12-15: hash of the 12 columns plus a counter** |
-| 3 | Extreme delays | Delays go beyond 24 hours in both directions. What is flagged? | Flag when the absolute delay is over 1,440 minutes, keep the row, exclude flagged legs from averages | Task 12 | Open |
+| 3 | Extreme delays | Delays go beyond 24 hours in both directions. What is flagged? | Flag when the absolute delay is over 1,440 minutes, keep the row, exclude flagged legs from averages | Task 12 | **Decided 2026-12-15: flag when the absolute delay is over 1,440 minutes** |
 | 4 | Foreign airports | 120 of 271 VRA airports (17% of legs) are not in the registry. | Add a public-domain list of world airports as a seed | February | Open (decision card posted) |
 | 5 | Airline names | The CSV has only the 3-letter ICAO code. | Seed with ICAO code and name, from public sources | February | Open |
 | 6 | State names | The registry uses full names, not 2-letter codes. | 27-row seed mapping name to code | February | Open |
