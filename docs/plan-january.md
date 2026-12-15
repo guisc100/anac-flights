@@ -60,15 +60,17 @@ These are open in `docs/design.md`. Each one is marked with the task where it is
 
 ### 7. Download one month of VRA
 
-- Write `ingestion/download_vra.py` that takes `--month YYYY-MM`, downloads the CSV from the ANAC open data portal into `data/raw/vra/`, and skips the download if the file exists.
-- Handle the known trap: the file name has no leading zero in the month, but the folder does. Build the URL in one function and test it.
-- Pick a month that shows the fraction-of-second issue (from October 2024 on), for example 2024-11, and a second month for comparison.
-- Command: `python ingestion/download_vra.py --month 2024-11` prints the file path and size (about 12 MB).
+- Add an `ingestion` service to Compose (a small Python image with `requests`) that runs on demand, with `ingestion/` and a Git-ignored `data/` folder mounted.
+- Write `ingestion/download_vra.py --month YYYY-MM`. Files are published at `https://sistemas.anac.gov.br/dadosabertos/Voos e operações aéreas/Voo Regular Ativo (VRA)/<year>/<MM - Month name>/VRA_<year><month>.csv`. The known trap is confirmed: the folder has a leading zero and a Portuguese name ("03 - Março"), the file name does not ("VRA_20243.csv", "VRA_202411.csv"). The URL is built in one tested function (`ingestion/anac_urls.py`).
+- ANAC republishes monthly files, so the download is skipped only when the local size equals the remote size (`--force` overrides). Files are written to a `.part` file first.
+- Pick a month with fractional seconds (from October 2024 on), for example 2024-11, and a second month for comparison.
+- Command: `docker compose run --rm ingestion python download_vra.py --month 2024-11` prints the file path and size (about 11 MB). Running it again prints "already up to date".
+- Unit tests: `docker compose run --rm ingestion python -m unittest discover -s tests -t .`
 
 ### 8. Download the aerodrome registry
 
-- Extend the same script, or add `ingestion/download_aerodromes.py`, to download the public aerodrome registry CSV or XLSX into `data/raw/aerodromes/`.
-- Command: `python ingestion/download_aerodromes.py` prints the file path, and the row count is printed by a one-line check.
+- `ingestion/download_aerodromes.py` downloads `Aerodromos/Aeródromos Públicos/Lista de aeródromos públicos/AerodromosPublicos.csv` into `data/raw/aerodromes/`. The registry is a single file that ANAC overwrites, so it is always the latest version.
+- Command: `docker compose run --rm ingestion python download_aerodromes.py` prints the file path, size and line count.
 
 ### 9. Explore the files
 

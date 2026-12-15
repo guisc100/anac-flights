@@ -72,6 +72,17 @@ services:
     volumes:
       - ./dbt:/usr/app/dbt
 
+  # Ingestion scripts run on demand, not with `docker compose up`:
+  #   docker compose run --rm ingestion python download_vra.py --month 2024-11
+  ingestion:
+    build: ./docker/ingestion
+    profiles: ["tools"]
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ./ingestion:/app
+      - ./data:/data
+
 volumes:
   postgres_data:
   airflow_logs:
