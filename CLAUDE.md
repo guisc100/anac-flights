@@ -20,4 +20,4 @@ Full design: `docs/design.md`. January plan: `docs/plan-january.md`.
 - About 5 to 6 hours per week; small scope, finished before expanding.
 
 ## Status
-- 2026-12-15: design written; January plan in `docs/plan-january.md` (14 tasks). Tasks 0 to 2 done (Docker check, repository published, .gitignore + .env.example + README stub). Tasks 3 and 4 (PostgreSQL in Docker Compose, raw/staging/marts schemas) written, awaiting local verification. Next: task 5 (Airflow).
+- 2026-12-15: design written; January plan in `docs/plan-january.md` (14 tasks). Tasks 0 to 2 done (Docker check, repository published, .gitignore + .env.example + README stub). Task 3 (PostgreSQL in Docker Compose) verified. Task 4 (schemas) and task 5 (Airflow standalone, LocalExecutor, placeholder DAG) written, awaiting local verification. Next: task 6 (dbt).

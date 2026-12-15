@@ -1,5 +1,9 @@
 # Local development stack for anac-flights.
 # Configuration comes from the local .env file (copy .env.example to .env).
+#
+# Airflow runs as a single container (`airflow standalone`: API server,
+# scheduler, DAG processor and triggerer together) with the LocalExecutor.
+# This keeps the local stack small. It is not meant for production.
 
 services:
   postgres:
@@ -22,5 +26,33 @@ services:
       timeout: 5s
       retries: 10
 
+  airflow:
+    image: apache/airflow:3.4.1
+    container_name: anac_airflow
+    restart: unless-stopped
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # Metadata lives in its own database, next to the warehouse database.
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-anac}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      # Local only: the UI is bound to 127.0.0.1 below, so login is disabled.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - airflow_logs:/opt/airflow/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v2/monitor/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
 volumes:
   postgres_data:
+  airflow_logs:

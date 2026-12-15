@@ -48,9 +48,9 @@ These are open in `docs/design.md`. Each one is marked with the task where it is
 
 ### 5. Airflow in Docker Compose
 
-- Add the Airflow service (webserver, scheduler, and the Postgres metadata database that is already in the stack). Use the official Airflow image and mount `airflow/dags/`.
-- Add a placeholder DAG `hello_anac` with one task that prints the date, to prove the DAG folder is mounted.
-- Command: `docker compose up -d` then open `http://localhost:8080`, log in, and trigger `hello_anac`. The task log shows the print.
+- Add one `airflow` service using the official `apache/airflow` image in `standalone` mode (API server, scheduler, DAG processor and triggerer in one container) with the LocalExecutor. Its metadata lives in a separate `airflow` database in the same Postgres. The UI is bound to `127.0.0.1` only, and login is disabled for local use. This is a deliberately small local setup, not a production one.
+- Mount `airflow/dags/` and add a placeholder DAG `hello_anac` with one task that prints the date, to prove the DAG folder is mounted.
+- Command: `docker compose up -d` then open `http://localhost:8080` and trigger `hello_anac`. The task log shows the print.
 
 ### 6. dbt inside the stack
 
