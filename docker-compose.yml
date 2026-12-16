@@ -26,6 +26,16 @@ services:
       timeout: 5s
       retries: 10
 
+  # One-shot helper: the ingestion containers run as root and create folders under ./data
+  # that the Airflow user cannot write to. This makes the data folder writable for everyone
+  # before Airflow starts, so DAG tasks and the on-demand scripts can share the files.
+  data-permissions:
+    image: busybox:1.37
+    command: ["chmod", "-R", "a+rwX", "/data"]
+    volumes:
+      - ./data:/data
+    restart: "no"
+
   airflow:
     build: ./docker/airflow
     image: anac-airflow
@@ -35,6 +45,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      data-permissions:
+        condition: service_completed_successfully
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
