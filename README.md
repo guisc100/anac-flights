@@ -4,7 +4,7 @@ A data pipeline that turns the monthly flight files published by ANAC (the Brazi
 
 ![A monthly DAG takes the ANAC files all the way to the public dashboard](docs/architecture.png)
 
-> **Status:** the local phase is under construction. Download, raw load and dbt staging work for one month of data; the star schema, the monthly Airflow DAG and the full history (from January 2023) come next, then BigQuery and a public Looker Studio dashboard. See [the plan](docs/plan-january.md) and the [design](docs/design.md).
+> **Status:** the local pipeline works end to end: ANAC files are downloaded and loaded by Airflow, dbt builds a star schema (one fact, six dimensions) with 80 passing tests, and the full history since January 2023 loads with one DAG run. Next: BigQuery and a public Looker Studio dashboard. See the [design](docs/design.md) and the [decisions](docs/adjustments-plan.md).
 
 ## What it will answer
 
@@ -29,10 +29,41 @@ Public open data from ANAC, no private data:
 
 - **VRA (Voo Regular Ativo):** one CSV per month with every flight leg, its scheduled and actual times and its status.
 - **Public aerodrome registry:** code, name, state and coordinates of Brazilian public aerodromes.
+- **ANAC airline lists (national and foreign):** ICAO code and legal name of each airline.
+- **OurAirports (public domain):** airports outside the Brazilian registry, kept as a small dbt seed.
 
 The files have several quirks (a month naming trap in the URLs, unplanned legs without a schedule, extreme delays, airports missing from the registry). They are documented in [exploration notes](docs/exploration-notes.md), together with how each one is handled.
 
-## How to run one month
+## Data model
+
+`raw` (text as received) → `staging` (typed views, seeds) → `marts` (star schema):
+
+| Table | Grain |
+| --- | --- |
+| `fct_flights` | one flight leg of a monthly VRA file; incremental by reference month, idempotent |
+| `dim_airline`, `dim_airport`, `dim_line_type`, `dim_flight_status`, `dim_date`, `dim_delay_band` | one row per member |
+
+Every dimension has reserved members `-1` (not informed), `-2` (not applicable) and `-3` (not found), so fact keys are never `NULL`. Surrogate keys are stable hashes of the natural key. Punctuality: a departure delay of 15 minutes or less is on time; extreme delays (over 24 hours) are flagged and kept out of averages.
+
+## Run it with Airflow
+
+You need Docker with Docker Compose v2.
+
+```bash
+git clone https://github.com/guisc100/anac-flights.git
+cd anac-flights
+cp .env.example .env            # set POSTGRES_PASSWORD (on Windows PowerShell: copy .env.example .env)
+docker compose up -d --build    # PostgreSQL and Airflow (UI at http://localhost:8080)
+```
+
+In the Airflow UI:
+
+- `anac_vra_history`: trigger once to load every month from 2023-01 to 2026-10 (change `start_month` and `end_month` for a different range). One month at a time, then one dbt run and one dbt test.
+- `anac_vra_monthly`: runs on the 1st of each month for the latest published month, or trigger it with a `ref_month` such as `2024-11`.
+
+Every step is idempotent: running a month again replaces its rows and never duplicates them.
+
+## How to run one month by hand
 
 You need Docker with Docker Compose v2.
 
@@ -54,9 +85,12 @@ docker compose run --rm ingestion python download_aerodromes.py
 docker compose run --rm ingestion python load_raw_vra.py --month 2024-11
 docker compose run --rm ingestion python load_raw_aerodromes.py
 
-# 5. Build the dbt staging views and run their tests.
-docker compose run --rm dbt run --select staging
-docker compose run --rm dbt test --select staging
+# 5. Load the other reference data, then build everything with dbt and run its tests.
+docker compose run --rm ingestion python download_airlines.py
+docker compose run --rm ingestion python load_raw_airlines.py
+docker compose run --rm dbt seed
+docker compose run --rm dbt run
+docker compose run --rm dbt test
 ```
 
 The unit tests of the ingestion code run with:
@@ -73,7 +107,7 @@ To start from zero, remove the containers and the database volume with `docker c
 | --- | --- |
 | `docker-compose.yml` | PostgreSQL, Airflow, and the on-demand `ingestion` and `dbt` services |
 | `ingestion/` | Download and raw load scripts (Python), with unit tests |
-| `dbt/` | dbt project: sources and staging models today, marts next |
+| `dbt/` | dbt project: sources, staging views, seeds and the star schema in `marts` |
 | `airflow/dags/` | Airflow DAGs (`anac_vra_monthly`: download, load and model one VRA month) |
 | `docker/` | Dockerfiles and the SQL that creates the `raw`, `staging` and `marts` schemas |
 | `docs/` | Design, plan, exploration notes and open decisions |
