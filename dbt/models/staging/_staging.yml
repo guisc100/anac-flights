@@ -87,3 +87,15 @@ models:
           - accepted_values:
               arguments:
                 values: ['Cadastrado', 'Interditado']
+
+  - name: stg_airlines
+    description: ANAC airlines (national and foreign lists) that have an ICAO code.
+    columns:
+      - name: icao_code
+        description: 3-letter ICAO airline designator, the join key to VRA.
+        data_tests:
+          - unique
+          - not_null
+      - name: is_foreign
+        data_tests:
+          - not_null

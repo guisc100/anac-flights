@@ -15,3 +15,8 @@ sources:
         description: >
           ANAC public aerodrome registry, latest snapshot only. Brazilian public
           aerodromes only, with states as full names.
+      - name: airlines
+        description: >
+          ANAC lists of national and foreign airlines (ICAO code, legal name,
+          service type, active status), one row per company per list. Contact
+          data in the source files is not loaded.
