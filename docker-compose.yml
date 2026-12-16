@@ -53,6 +53,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
       POSTGRES_DB: ${POSTGRES_DB:-anac}
       DBT_PROFILES_DIR: /opt/pipeline/dbt
+      # The dbt folder is mounted from the host and is not writable by the Airflow user,
+      # so dbt writes its logs and compiled files inside the container instead.
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
