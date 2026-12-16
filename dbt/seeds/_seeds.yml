@@ -16,3 +16,11 @@ seeds:
         data_tests: [unique, not_null]
       - name: country_code
         data_tests: [not_null]
+
+  - name: airline_display_names
+    description: "Short display names for the airlines that carry about 99% of the legs (ICAO code to a name for dashboards). Other airlines fall back to the ANAC legal name."
+    columns:
+      - name: icao_code
+        data_tests: [unique, not_null]
+      - name: display_name
+        data_tests: [not_null]
