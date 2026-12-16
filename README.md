@@ -74,7 +74,7 @@ To start from zero, remove the containers and the database volume with `docker c
 | `docker-compose.yml` | PostgreSQL, Airflow, and the on-demand `ingestion` and `dbt` services |
 | `ingestion/` | Download and raw load scripts (Python), with unit tests |
 | `dbt/` | dbt project: sources and staging models today, marts next |
-| `airflow/dags/` | Airflow DAGs (a placeholder today, the monthly DAG in February) |
+| `airflow/dags/` | Airflow DAGs (`anac_vra_monthly`: download, load and model one VRA month) |
 | `docker/` | Dockerfiles and the SQL that creates the `raw`, `staging` and `marts` schemas |
 | `docs/` | Design, plan, exploration notes and open decisions |
 

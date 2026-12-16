@@ -27,7 +27,8 @@ services:
       retries: 10
 
   airflow:
-    image: apache/airflow:3.4.1
+    build: ./docker/airflow
+    image: anac-airflow
     container_name: anac_airflow
     restart: unless-stopped
     command: standalone
@@ -44,11 +45,22 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
       # Local only: the UI is bound to 127.0.0.1 below, so login is disabled.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      # Settings for the pipeline tools that DAG tasks run (ingestion scripts and dbt).
+      DATA_DIR: /opt/pipeline/data
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-anac}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-anac}
+      DBT_PROFILES_DIR: /opt/pipeline/dbt
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - airflow_logs:/opt/airflow/logs
+      - ./ingestion:/opt/pipeline/ingestion
+      - ./dbt:/opt/pipeline/dbt
+      - ./data:/opt/pipeline/data
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v2/monitor/health >/dev/null || exit 1"]
       interval: 15s
