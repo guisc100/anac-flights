@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_world_airports_seed import SEED_COLUMNS, build_seed, keep_row
+from build_world_airports_seed import SEED_COLUMNS, build_seed, icao_of, keep_row
 
 HEADER = "ident,type,name,latitude_deg,longitude_deg,municipality,iso_country,scheduled_service\n"
 
@@ -15,6 +15,10 @@ class WorldAirportsSeedTest(unittest.TestCase):
         self.assertFalse(keep_row({"ident": "00AK", "type": "small_airport", "scheduled_service": "no"}))
         self.assertFalse(keep_row({"ident": "KXYZ", "type": "closed", "scheduled_service": "yes"}))
         self.assertFalse(keep_row({"ident": "US-0001", "type": "medium_airport", "scheduled_service": "yes"}))
+
+    def test_icao_code_column_wins_over_ident(self):
+        self.assertEqual(icao_of({"ident": "SPIM", "icao_code": "SPJC"}), "SPJC")
+        self.assertEqual(icao_of({"ident": "SCEL", "icao_code": ""}), "SCEL")
 
     def test_build_seed_writes_sorted_trimmed_rows(self):
         with tempfile.TemporaryDirectory() as folder:

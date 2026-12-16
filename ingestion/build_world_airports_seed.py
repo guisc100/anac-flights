@@ -30,9 +30,14 @@ SEED_COLUMNS = [
 ]
 
 
+def icao_of(row: dict) -> str:
+    """The official ICAO code: the icao_code column, falling back to ident (e.g. Lima is ident SPIM, ICAO SPJC)."""
+    return ((row.get("icao_code") or "").strip() or (row.get("ident") or "").strip()).upper()
+
+
 def keep_row(row: dict) -> bool:
     """True when the row has a 4-letter ICAO code and is large/medium or has scheduled service."""
-    if not ICAO_PATTERN.match((row.get("ident") or "").strip()):
+    if not ICAO_PATTERN.match(icao_of(row)):
         return False
     if row.get("type") == "closed":
         return False
@@ -41,7 +46,7 @@ def keep_row(row: dict) -> bool:
 
 def to_seed_row(row: dict) -> dict:
     return {
-        "icao_code": row["ident"].strip(),
+        "icao_code": icao_of(row),
         "airport_name": (row.get("name") or "").strip(),
         "municipality": (row.get("municipality") or "").strip(),
         "country_code": (row.get("iso_country") or "").strip().upper(),
