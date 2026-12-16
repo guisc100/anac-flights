@@ -50,3 +50,27 @@ models:
         description: ISO 3166-1 alpha-2 country code.
         data_tests:
           - not_null
+
+  - name: dim_line_type
+    description: >
+      ANAC line type (N, I, C, G) with labels inferred from the data, not an official
+      ANAC definition. Includes the reserved members -1, -2 and -3.
+    columns:
+      - name: line_type_sk
+        data_tests: [unique, not_null]
+      - name: line_type_code
+        data_tests: [unique, not_null]
+      - name: line_type_name
+        data_tests: [not_null]
+
+  - name: dim_flight_status
+    description: >
+      Flight leg status as published by ANAC (flown or cancelled), plus the reserved
+      members -1, -2 and -3.
+    columns:
+      - name: flight_status_sk
+        data_tests: [unique, not_null]
+      - name: flight_status_code
+        data_tests: [unique, not_null]
+      - name: flight_status_name
+        data_tests: [not_null]
