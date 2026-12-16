@@ -39,3 +39,17 @@ def aerodromes_csv_url() -> str:
         "Lista de aeródromos públicos",
         "AerodromosPublicos.csv",
     )
+
+
+AIRLINE_LISTS = {
+    "national": ("Empresas Aereas Nacionais", "pda_empresas_aereas_nacionais.csv"),
+    "foreign": ("Empresas Aereas Estrangeiras", "pda_empresas_aereas_estrangeiros.csv"),
+}
+
+
+def airlines_csv_url(kind: str) -> str:
+    """URL of one ANAC airline list ("national" or "foreign"), always the latest version."""
+    if kind not in AIRLINE_LISTS:
+        raise ValueError(f"kind must be one of {sorted(AIRLINE_LISTS)}, got {kind!r}")
+    folder, filename = AIRLINE_LISTS[kind]
+    return _join("Operador Aéreo", folder, filename)

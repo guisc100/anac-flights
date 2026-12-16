@@ -38,5 +38,18 @@ class AerodromesUrlTest(unittest.TestCase):
         )
 
 
+
+class AirlineUrlTest(unittest.TestCase):
+    def test_airline_urls(self):
+        from anac_urls import airlines_csv_url
+
+        self.assertEqual(
+            airlines_csv_url("foreign"),
+            "https://sistemas.anac.gov.br/dadosabertos/Operador%20A%C3%A9reo/Empresas%20Aereas%20Estrangeiras/pda_empresas_aereas_estrangeiros.csv",
+        )
+        with self.assertRaises(ValueError):
+            airlines_csv_url("other")
+
+
 if __name__ == "__main__":
     unittest.main()
