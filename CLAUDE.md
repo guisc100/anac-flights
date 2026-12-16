@@ -20,4 +20,4 @@ Full design: `docs/design.md`. January plan: `docs/plan-january.md`.
 - About 5 to 6 hours per week; small scope, finished before expanding.
 
 ## Status
-- 2026-12-15: January phase complete. All 14 tasks of `docs/plan-january.md` verified locally, including a clean start from `docker compose down -v` (Postgres, Airflow with a placeholder DAG, dbt, download and raw load of one VRA month and the aerodrome registry, staging views with 16 passing tests). Decisions 1 to 3 of `docs/adjustments-plan.md` settled; 4 to 10 open. Next: February (remaining decisions, star schema, monthly DAG, history since 2023).
+- 2026-12-15: January phase complete. All 14 tasks of `docs/plan-january.md` verified locally, including a clean start from `docker compose down -v` (Postgres, Airflow with a placeholder DAG, dbt, download and raw load of one VRA month and the aerodrome registry, staging views with 16 passing tests). Decisions 1 to 7 of `docs/adjustments-plan.md` settled; 8 to 10 open. Next: February (remaining decisions, star schema, monthly DAG, history since 2023).
