@@ -21,3 +21,32 @@ models:
         description: Display name when one is known, otherwise the ANAC legal name.
         data_tests:
           - not_null
+
+  - name: dim_airport
+    description: >
+      One row per airport ICAO code, used for both origin and destination in the fact.
+      Brazilian airports come from the ANAC aerodrome registry (precedence), all others
+      from the OurAirports seed. Includes the reserved members -1, -2 and -3.
+      For foreign airports the state columns are -2 / NOT APPLICABLE.
+    columns:
+      - name: airport_sk
+        description: Surrogate key, stable hash of the ICAO code. -1, -2 and -3 are reserved.
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_icao
+        description: 4-letter ICAO location code (natural key), or -1/-2/-3 for the reserved members.
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_name
+        data_tests:
+          - not_null
+      - name: state_code
+        description: 2-letter Brazilian state code; -2 for foreign airports; -1 when a registry state name has no match in the seed.
+        data_tests:
+          - not_null
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code.
+        data_tests:
+          - not_null
