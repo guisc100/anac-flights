@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: dim_airline
+    description: >
+      One row per airline listed by ANAC (national and foreign lists) with an ICAO
+      code, plus the reserved members -1 (not informed), -2 (not applicable) and
+      -3 (not found). Current state only.
+    columns:
+      - name: airline_sk
+        description: Surrogate key, stable hash of the ICAO code. -1, -2 and -3 are reserved.
+        data_tests:
+          - unique
+          - not_null
+      - name: airline_icao
+        description: 3-letter ICAO airline designator (natural key), or -1/-2/-3 for the reserved members.
+        data_tests:
+          - unique
+          - not_null
+      - name: airline_name
+        description: Display name when one is known, otherwise the ANAC legal name.
+        data_tests:
+          - not_null
