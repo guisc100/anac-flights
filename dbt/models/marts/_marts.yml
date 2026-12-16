@@ -74,3 +74,15 @@ models:
         data_tests: [unique, not_null]
       - name: flight_status_name
         data_tests: [not_null]
+
+  - name: dim_date
+    description: >
+      One row per calendar day from 2023-01-01 to 2030-12-31, plus the reserved members
+      -1, -2 and -3 (no date). The SK is the date as yyyymmdd.
+    columns:
+      - name: date_sk
+        data_tests: [unique, not_null]
+      - name: full_date
+        data_tests: [unique]
+      - name: month_name
+        data_tests: [not_null]
