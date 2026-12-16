@@ -92,6 +92,7 @@ services:
     volumes:
       - ./ingestion:/app
       - ./data:/data
+      - ./dbt/seeds:/seeds
 
 volumes:
   postgres_data:
