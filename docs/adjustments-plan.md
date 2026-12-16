@@ -15,7 +15,7 @@ Items 1 to 3 are needed before the staging model `stg_vra_flights` (task 12). Th
 | 7 | Line type and DI labels | Meaning of line types `N`, `I`, `C`, `G` and of DI codes. | Confirm against ANAC's definitions, then label them in the dimensions | February | **Decided 2026-12-16: label line types as inferred (N/I = domestic/international passenger, C/G = domestic/international cargo), clearly marked as inferred from the data in the docs; DI codes stay as raw codes until ANAC's definition is confirmed** |
 | 8 | Flight status | The justification column is always `N/A`. | `dim_flight_status` has only flown and cancelled, plus the unknown members | February | **Decided 2026-12-16: only flown and cancelled plus the -1/-2/-3 members; justification column left out (always `N/A`)** |
 | 9 | Punctuality rule | What counts as on time? | 15 minutes or less (usual airline convention), with the ANAC 30-minute band shown too, source cited | Task 12 / February | **Decided 2026-12-16: on time = departure delay of 15 minutes or less; ANAC's 30+ minute bands (30-60, 60-120, 120-240, over 240) also exposed as band columns** |
-| 10 | Month overlap | Does a leg appear in two adjacent monthly files? | Load October and December 2024 next to November and compare | Before the historical load | Open |
+| 10 | Month overlap | Does a leg appear in two adjacent monthly files? | Load October and December 2024 next to November and compare | Before the historical load | **Checked 2026-12-16: no overlap. Oct, Nov and Dec 2024 share 0 identical legs (all 12 columns). Legs are assigned to exactly one monthly file, so the reference month comes from the file and no cross-month deduplication is needed** |
 
 ## How each decision is closed
 
