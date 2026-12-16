@@ -21,3 +21,4 @@ Full design: `docs/design.md`. January plan: `docs/plan-january.md`.
 
 ## Status
 - 2026-12-15: January phase complete. All 14 tasks of `docs/plan-january.md` verified locally, including a clean start from `docker compose down -v` (Postgres, Airflow with a placeholder DAG, dbt, download and raw load of one VRA month and the aerodrome registry, staging views with 16 passing tests). All 10 decisions of `docs/adjustments-plan.md` settled. Next: February (star schema, monthly DAG, history since 2023).
+- 2026-12-16: February started. Seeds (world airports, states, airline display names), `raw.airlines`/`stg_airlines`, dimensions (`dim_airline`, `dim_airport`, `dim_line_type`, `dim_flight_status`, `dim_date`, `dim_delay_band`) and the incremental `fct_flights` are built and tested. Next: monthly Airflow DAG, history since 2023, README update.

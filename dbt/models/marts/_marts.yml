@@ -86,3 +86,61 @@ models:
         data_tests: [unique]
       - name: month_name
         data_tests: [not_null]
+
+  - name: dim_delay_band
+    description: >
+      Departure delay bands with a sort order for dashboards. On time means 15 minutes
+      or less. Includes the reserved members -1, -2 and -3.
+    columns:
+      - name: delay_band_sk
+        data_tests: [unique, not_null]
+      - name: band_code
+        data_tests: [unique, not_null]
+      - name: band_order
+        data_tests: [not_null]
+
+  - name: fct_flights
+    description: >
+      One row per flight leg of the ANAC VRA monthly files. Built only from the
+      dimensions; every key is a dimension row (-1 not informed, -2 not applicable,
+      -3 not found), never NULL. Loaded incrementally by reference month.
+    columns:
+      - name: flight_key
+        description: Hash of the reference month, the 12 source columns and a counter for identical rows.
+        data_tests: [unique, not_null]
+      - name: ref_month
+        data_tests: [not_null]
+      - name: airline_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_airline'), field: airline_sk}}
+      - name: origin_airport_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_airport'), field: airport_sk}}
+      - name: destination_airport_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_airport'), field: airport_sk}}
+      - name: line_type_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_line_type'), field: line_type_sk}}
+      - name: flight_status_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_flight_status'), field: flight_status_sk}}
+      - name: scheduled_departure_date_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_sk}}
+      - name: actual_departure_date_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_sk}}
+      - name: delay_band_sk
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_delay_band'), field: delay_band_sk}}
+      - name: is_planned
+        data_tests: [not_null]
