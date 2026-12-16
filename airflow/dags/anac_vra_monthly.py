@@ -8,10 +8,10 @@ Every step is idempotent, so a month can be rerun at any time:
   * raw loads delete the month and load it again in one transaction,
   * fct_flights reloads only months that are new or were reloaded in raw.
 
-Which month: the run parameter `ref_month` (YYYY-MM) when given, otherwise the month
-before the run's data interval. ANAC publishes a month some weeks after it ends, so the
-scheduled run on the 1st takes the previous month's file once it exists. To load history,
-trigger the DAG by hand with a `ref_month` for each month.
+Which month: the run parameter `ref_month` (YYYY-MM) when given, otherwise two months
+before the scheduled run date. ANAC publishes a month some weeks after it ends (in early
+December the latest file was October), so the run on the 1st of December takes October.
+To load history, trigger the DAG by hand with a `ref_month` for each month.
 """
 
 from datetime import datetime
@@ -21,7 +21,7 @@ from airflow.sdk import DAG, Param
 
 INGESTION = "cd /opt/pipeline/ingestion && /opt/airflow/pipeline-venv/bin/python"
 DBT = "cd /opt/pipeline/dbt && /opt/airflow/pipeline-venv/bin/dbt"
-REF_MONTH = "{{ params.ref_month or (data_interval_start or run_after).subtract(months=1).format('YYYY-MM') }}"
+REF_MONTH = "{{ params.ref_month or (data_interval_start or run_after).subtract(months=2).format('YYYY-MM') }}"
 
 with DAG(
     dag_id="anac_vra_monthly",
@@ -34,7 +34,7 @@ with DAG(
         "ref_month": Param(
             "",
             type="string",
-            description="Reference month as YYYY-MM. Empty means the month before the run's data interval.",
+            description="Reference month as YYYY-MM. Empty means two months before the run date.",
         )
     },
     tags=["anac"],
