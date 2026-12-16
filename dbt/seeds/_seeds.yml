@@ -1,0 +1,18 @@
+version: 2
+
+seeds:
+  - name: brazil_states
+    description: "The 27 Brazilian federative units: full name (as written in the ANAC aerodrome registry) to 2-letter code."
+    columns:
+      - name: state_name
+        data_tests: [unique, not_null]
+      - name: state_code
+        data_tests: [unique, not_null]
+
+  - name: world_airports
+    description: "Airports with a 4-letter ICAO code (large/medium or scheduled service) from the OurAirports open dataset (public domain). Used for airports missing from the Brazilian registry."
+    columns:
+      - name: icao_code
+        data_tests: [unique, not_null]
+      - name: country_code
+        data_tests: [not_null]
